@@ -13,7 +13,7 @@ O trabalho aqui foi transformar essa transcrição, junto com o código existent
 - **Claude Code**: leitura da transcrição e do código, extração e classificação dos itens da reunião, geração dos rascunhos de todos os documentos e verificação automática de citações e caminhos.
 - **Documento de contexto para o agente**: um prompt consolidado, escrito antes da geração, com o enunciado, as regras de rastreabilidade, a fronteira entre os documentos e os templates de saída (baseados nos prompts de PRD e FDD do curso e nas regras do plugin `adrs-management`).
 - **`CLAUDE.md`**: instruções fixas do repositório para o agente, com as restrições do desafio e os pontos de arquitetura do OMS.
-- `[PREENCHER: outras ferramentas efetivamente usadas, como os plugins project-analizer ou adrs-management, e o papel de cada uma. Remover esta linha se não houver.]`
+- **Plugins `project-analizer` e `adrs-management`**: rodados no repositório. O `project-analizer` para analisar o código do OMS antes da geração, e o `adrs-management` para gerar e conferir os ADRs no formato MADR, com as regras de tamanho, opções e referências usadas na revisão.
 
 ## 3. Workflow adotado
 
