@@ -11,7 +11,7 @@ ADRs relacionados: [ADR-001](./ADR-001-outbox-no-mysql.md), [ADR-002](./ADR-002-
 
 A codebase do OMS tem um padrão claro. Cada domínio é um módulo em `src/modules/<nome>/` com controller, service, repository, routes e schemas ([09:27] Bruno). É o que se vê em `src/modules/orders/`, com `order.routes.ts`, `order.controller.ts`, `order.service.ts`, `order.repository.ts` e `order.schemas.ts`. A montagem das dependências é manual, em `buildControllers()` de `src/app.ts`, e os routers são registrados em `src/routes/index.ts`.
 
-Os erros seguem a classe `AppError` de `src/shared/errors/app-error.ts`, com subclasses em `src/shared/errors/http-errors.ts`, como `InsufficientStockError` e `InvalidStatusTransitionError`, e códigos como `INSUFFICIENT_STOCK` e `INVALID_STATUS_TRANSITION` ([09:28] Bruno). O middleware `src/middlewares/error.middleware.ts` já trata `AppError`, `ZodError` e erros do Prisma. O logger é o Pino configurado em `src/shared/logger/index.ts`, e a validação usa Zod com `src/middlewares/validate.middleware.ts`.
+Os erros seguem a classe `AppError` de `src/shared/errors/app-error.ts`, com subclasses em `src/shared/errors/http-errors.ts`, como `InsufficientStockError` e `InvalidStatusTransitionError`, e códigos como `INSUFFICIENT_STOCK` e `INVALID_STATUS_TRANSITION` ([09:28] Bruno). O middleware `src/middlewares/error.middleware.ts` já trata `AppError`, `ZodError` e erros do Prisma. O logger é o Pino configurado em `src/shared/logger/index.ts`, e a validação de entrada usa schemas Zod.
 
 A feature de webhooks toca a parte mais crítica do sistema, `OrderService.changeStatus`, e ainda cria um módulo novo e um processo novo. A reunião precisou decidir se ela seguiria esses padrões ou traria estruturas próprias ([09:27] Larissa).
 
@@ -63,12 +63,12 @@ A integração com pedidos é feita por uma função que recebe o client da tran
 **Negativas**
 - `src/app.ts` e `src/routes/index.ts` precisam ser alterados para registrar o módulo novo, pois a montagem é manual.
 - `NotFoundError` e `ValidationError` têm código fixo (`NOT_FOUND` e `VALIDATION_ERROR`). Erros com código `WEBHOOK_*` precisam de classes próprias ou das classes que aceitam código, como `ConflictError` e `UnprocessableEntityError`.
-- O `requireRole` hoje só é usado em `src/modules/users/user.routes.ts`. O replay de DLQ passa a ser o segundo ponto de uso.
+- O `requireRole` hoje é usado em um único lugar do projeto. O replay de DLQ passa a ser o segundo ponto de uso.
 
 **Trade-off explícito:** ganhamos consistência e velocidade de entrega. Aceitamos adaptar a feature aos padrões atuais em vez de otimizar cada parte com ferramentas próprias.
 
 ## Referências
 
 - Transcrição: [09:27] Bruno, [09:28] Bruno, [09:29] Bruno, [09:29] Larissa, [09:30] Larissa, [09:36] Larissa, [09:41] Bruno, [09:51] Larissa
-- Código: `src/modules/orders/order.service.ts`, `src/shared/errors/app-error.ts`, `src/shared/errors/http-errors.ts`, `src/middlewares/error.middleware.ts`, `src/middlewares/auth.middleware.ts`, `src/shared/logger/index.ts`, `src/app.ts`, `src/routes/index.ts`
+- Código: `src/modules/orders/`, `src/modules/orders/order.service.ts`, `src/shared/errors/app-error.ts`, `src/shared/errors/http-errors.ts`, `src/middlewares/error.middleware.ts`, `src/middlewares/auth.middleware.ts`, `src/shared/logger/index.ts`, `src/app.ts`, `src/routes/index.ts`, `prisma/schema.prisma`
 - Documentos: [RFC](../RFC.md), [FDD, seção 9](../FDD.md#9-integração-com-o-sistema-existente)
