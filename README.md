@@ -25,7 +25,7 @@ O trabalho aqui foi transformar essa transcrição, junto com o código existent
 6. **PRD.** Feito por último entre os grandes, consolidando a visão de produto sobre o que já estava decidido.
 7. **Tracker.** Montado por varredura dos IDs escritos nos documentos.
 8. **Verificação automática.** Um script conferiu cada `[hh:mm] Nome` contra a transcrição, cada caminho de arquivo contra o repositório, os links entre documentos e a cobertura do Tracker.
-9. **Revisão humana.** `[PREENCHER: como foi a revisão, quantos ciclos de geração e revisão aconteceram e o que foi pedido em cada um.]`
+9. **Revisão humana.** Uma rodada de revisão depois da geração. Li cada documento com a IA, conferi de onde vinha cada trecho na transcrição e decidi ponto a ponto o que ficava, o que mudava e o que saía. Cada decisão virou um commit com a justificativa, e a seção 5 resume o que mudou.
 
 Para evitar duplicação, cada documento ficou em uma altura: o PRD fala de produto, o RFC propõe e abre para revisão, os ADRs registram cada decisão fechada e o FDD detalha como construir. Onde um assunto aparece em mais de um lugar, o documento de nível mais alto resume em uma linha e aponta para o outro.
 
@@ -78,16 +78,23 @@ não escreva. Se for indispensável, marque explicitamente como [HIPÓTESE] e li
 
 ## 5. Iterações e ajustes
 
-Número de iterações principais: `[PREENCHER: quantidade de ciclos de geração e revisão]`
+Número de iterações principais: 2. A primeira foi a geração dos documentos com o Claude Code. A segunda foi uma revisão minha, conversando com a IA documento por documento e conferindo cada trecho contra a transcrição e contra as regras do plugin `adrs-management`.
 
-Pontos em que a primeira geração precisou de atenção e que já estão sinalizados nos documentos. São candidatos naturais para os ciclos de revisão:
+Momentos da revisão em que a IA errou ou foi superficial, o que eu pedi e como ficou:
 
-- **Contagem das tentativas de retry.** A reunião fala em "5 tentativas" e lista cinco intervalos (1m, 5m, 30m, 2h, 12h), com quase 15 horas "entre primeira falha e última tentativa". Isso admite duas leituras: cinco envios ao todo, ou um envio inicial mais cinco retentativas. A IA adotou a segunda como hipótese (S-01 no FDD) e registrou a dúvida como RFC-OQ-05, em vez de escolher em silêncio.
+- **Prioridades sem origem no PRD.** A primeira versão deu prioridade alta ou média a cada requisito funcional, mas a reunião não priorizou nada. Pedi para tirar as prioridades e, no lugar, marcar de quais requisitos cada um depende. O PRD agora tem uma tabela de dependências, que mostra que o cadastro de endpoint (PRD-FR-02) libera sete requisitos e vem primeiro.
+- **Planos de contingência inferidos.** Dois riscos do PRD (PRD-RISK-01 e PRD-RISK-04) tinham um plano B marcado como hipótese. Como a reunião não definiu nenhum, pedi para tirar em vez de deixar uma inferência no documento.
+- **Contagem das tentativas.** A reunião fala em "5 tentativas" e lista cinco intervalos, com quase 15 horas "entre primeira falha e última tentativa". A IA deixou as duas leituras em aberto (RFC-OQ-05 e suposição S-01 do FDD). Decidi pelo envio inicial e mais 5 tentativas, 6 envios no total, porque só essa leitura fecha a conta de quase 15 horas. A questão saiu da RFC, e PRD, FDD, ADR-003 e Tracker passaram a dizer o mesmo.
+- **Nomes de código nos ADRs.** O ADR-001 e o ADR-003 citavam nomes de método e de tabela, que o gerador de ADRs do plugin pede para evitar. Troquei por conceitos e mantive os caminhos de arquivo. Os nomes concretos continuam no FDD.
+- **Referências do ADR-006.** O ADR citava 12 arquivos, e o plugin sugere de 3 a 5. Analisei a relevância de cada um e mantive 10: os 5 que sustentam a decisão e os 5 que explicam as consequências. Desviei da regra do plugin de propósito, e a justificativa está no commit.
+- **Um ADR para o que ficou fora de escopo.** Propus um ADR-008 para registrar o que ficou de fora (e-mail, dashboard e rate limiting). Na conversa com a IA, concluí que isso é decisão de produto, não de arquitetura. Esses itens ficaram só no PRD (PRD-OOS-01 a 03) e na RFC-OQ-01.
+- **Notas de risco.** As classificações de probabilidade e impacto dos riscos do PRD foram estimadas pela IA. Decidi manter, porque são úteis, e deixar escrito no PRD que são estimativas da revisão onde não há citação.
+
+Pontos que a primeira geração já tinha sinalizado e que continuam como estão:
+
 - **Código de erro da URL inválida.** A reunião diz que exigir `https` é "só uma validação no schema Zod", mas também pede o código `WEBHOOK_INVALID_URL`. No código atual, falha de schema Zod sai como `VALIDATION_ERROR`. As duas falas não fecham entre si, e o FDD (seção 6.1) deixa o conflito explícito para decisão.
 - **`customer_id` no cadastro.** O PM disse primeiro que o `customer_id` viria implícito do JWT. A fala foi corrigida logo depois, porque o JWT é de usuário do OMS. Os documentos usam só o estado final, com o customer no body ou na rota.
 - **Itens sem origem.** Rotas não ditas na reunião, nomes de duas tabelas, nomes de métricas e de spans, e alguns comportamentos (qual secret assina durante o grace period, o que acontece com eventos de endpoint removido) não têm fonte. Em vez de inventar, ficaram marcados como `[HIPÓTESE]` ou "em aberto" na seção 3.1 do FDD.
-
-`[PREENCHER: pelo menos 2 momentos concretos da sua revisão em que a IA errou ou foi superficial, o que você pediu e como ficou depois. Exemplo de formato: "Na primeira versão do RFC, X estava detalhado demais. Pedi para mover para o FDD."]`
 
 ## 6. Como navegar a entrega
 
