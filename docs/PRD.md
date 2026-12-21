@@ -23,10 +23,10 @@ Onde essa feature será implantada
 
 ### Problema e motivação
 
-Problemas priorizados
-- **Integração lenta e cara para o cliente (prioridade alta).** Os clientes ficam consultando `GET /orders` de tempos em tempos para descobrir se algo mudou ([09:00] Marcos).
-- **Risco de perda de cliente (prioridade alta).** Três clientes B2B fizeram pedido formal: Atlas Comercial, MaxDistribuição e Nova Cargo. A Atlas sinalizou que pode migrar para o concorrente se a entrega não sair até o fim do trimestre ([09:00] Marcos).
-- **Informação atrasada (prioridade média).** Os clientes não querem que a mudança "fique pendurada" nem ter que atualizar manualmente ([09:02] Marcos).
+Problemas
+- **Integração lenta e cara para o cliente.** Os clientes ficam consultando `GET /orders` de tempos em tempos para descobrir se algo mudou ([09:00] Marcos).
+- **Risco de perda de cliente.** Três clientes B2B fizeram pedido formal: Atlas Comercial, MaxDistribuição e Nova Cargo. A Atlas sinalizou que pode migrar para o concorrente se a entrega não sair até o fim do trimestre ([09:00] Marcos).
+- **Informação atrasada.** Os clientes não querem que a mudança "fique pendurada" nem ter que atualizar manualmente ([09:02] Marcos).
 
 ---
 
@@ -83,6 +83,18 @@ Fora de escopo
 
 ### Requisitos funcionais
 
+Cada requisito indica de quais outros ele depende, pelo que o próprio texto do requisito exige. A ordem de construção sai daí: primeiro o que libera mais requisitos.
+
+| Requisito | Depende de | Libera |
+|---|---|---|
+| PRD-FR-02 Cadastrar endpoint | nenhum | PRD-FR-01, 03, 04, 05, 06, 07 e 09 |
+| PRD-FR-06 Escolher status | PRD-FR-02 | PRD-FR-01 |
+| PRD-FR-01 Notificar mudança | PRD-FR-02 e 06 | PRD-FR-08, 09, 10 e 12 |
+| PRD-FR-07 Rotacionar secret | PRD-FR-02 | PRD-FR-09 |
+| PRD-FR-10 Tentar de novo | PRD-FR-01 | PRD-FR-11 |
+| PRD-FR-03, 04 e 05 | PRD-FR-02 | nenhum |
+| PRD-FR-08, 09, 11 e 12 | ver cada requisito | nenhum |
+
 #### PRD-FR-01 Notificar mudança de status de pedido
 O OMS envia um webhook para o cliente sempre que o status de um pedido dele muda ([09:00] Marcos).
 
@@ -97,7 +109,7 @@ O OMS envia um webhook para o cliente sempre que o status de um pedido dele muda
 **Erros previstos**
 - Endpoint do cliente indisponível: ver PRD-FR-10.
 
-**Prioridade:** alta
+**Depende de:** PRD-FR-02 e PRD-FR-06. A notificação vai para os endpoints cadastrados que querem aquele status.
 
 ---
 
@@ -115,7 +127,7 @@ Um usuário autenticado cadastra um endpoint para um customer, informando a URL 
 - URL que não é `https`: cadastro recusado ([09:23] Sofia).
 - Usuário não autenticado.
 
-**Prioridade:** alta
+**Depende de:** nenhum. É o ponto de partida dos outros requisitos.
 
 ---
 
@@ -131,7 +143,7 @@ Um usuário autenticado altera um endpoint existente ([09:33] Bruno).
 **Erros previstos**
 - Endpoint inexistente.
 
-**Prioridade:** alta
+**Depende de:** PRD-FR-02. Só se edita um endpoint que já existe.
 
 ---
 
@@ -147,7 +159,7 @@ Um usuário autenticado remove um endpoint ([09:33] Bruno).
 **Erros previstos**
 - Endpoint inexistente.
 
-**Prioridade:** alta
+**Depende de:** PRD-FR-02. Só se remove um endpoint que já existe.
 
 ---
 
@@ -163,7 +175,7 @@ Um usuário autenticado lista os webhooks cadastrados de um customer ([09:33] Br
 **Erros previstos**
 - Usuário não autenticado.
 
-**Prioridade:** média
+**Depende de:** PRD-FR-02. A lista mostra os endpoints cadastrados.
 
 ---
 
@@ -180,7 +192,7 @@ Cada endpoint tem uma lista dos status que quer ouvir ([09:33] Bruno, [09:33] Ma
 **Erros previstos**
 - Status inválido na lista.
 
-**Prioridade:** alta
+**Depende de:** PRD-FR-02. A lista de status é informada no cadastro.
 
 ---
 
@@ -197,7 +209,7 @@ O cliente consegue pedir uma nova secret pela API ([09:21] Sofia).
 **Erros previstos**
 - Endpoint inexistente.
 
-**Prioridade:** alta
+**Depende de:** PRD-FR-02. A secret nasce no cadastro.
 
 ---
 
@@ -213,7 +225,7 @@ O cliente vê as últimas entregas feitas para um endpoint ([09:34] Marcos).
 **Erros previstos**
 - Endpoint inexistente.
 
-**Prioridade:** média
+**Depende de:** PRD-FR-01. O histórico registra as entregas das notificações.
 
 ---
 
@@ -230,7 +242,7 @@ Toda notificação leva uma assinatura que o cliente confere para saber que ela 
 **Erros previstos**
 - Não se aplica do lado do OMS. A validação é do cliente.
 
-**Prioridade:** alta
+**Depende de:** PRD-FR-01, PRD-FR-02 e PRD-FR-07. A assinatura usa a secret do endpoint e aceita a antiga durante a rotação.
 
 ---
 
@@ -247,7 +259,7 @@ Se o cliente estiver fora do ar ou lento, o OMS tenta de novo automaticamente ([
 **Erros previstos**
 - Cliente indisponível por mais tempo que a janela de tentativas.
 
-**Prioridade:** alta
+**Depende de:** PRD-FR-01. Só se tenta de novo uma notificação que já foi enviada.
 
 ---
 
@@ -265,7 +277,7 @@ Notificações que esgotam as tentativas ficam guardadas e podem ser reenviadas 
 **Erros previstos**
 - Usuário sem role `ADMIN`: acesso negado ([09:36] Larissa).
 
-**Prioridade:** alta
+**Depende de:** PRD-FR-10. A falha permanente vem das tentativas esgotadas.
 
 ---
 
@@ -282,7 +294,7 @@ Cada notificação leva um identificador único do evento, para o cliente reconh
 **Erros previstos**
 - Não se aplica.
 
-**Prioridade:** alta
+**Depende de:** PRD-FR-01. O identificador vai em cada notificação.
 
 ---
 
@@ -386,7 +398,6 @@ Cada cliente precisa expor um endpoint `https`, validar a assinatura e tratar ev
   - Escopo enxuto, com email, dashboard e rate limiting fora desta fase ([09:37] Larissa, [09:39] Larissa, [09:40] Larissa).
   - Estimativa de 3 sprints já com a revisão de segurança ([09:47] Larissa).
   - Confirmação de prazo com a Atlas ([09:47] Marcos).
-- **Plano de contingência:** `[HIPÓTESE]` renegociar o prazo com a Atlas com base no andamento das sprints. A reunião não definiu plano B.
 
 #### PRD-RISK-02 Cliente fica indisponível por mais tempo que a janela de tentativas
 - **Probabilidade:** baixa
@@ -410,7 +421,6 @@ Cada cliente precisa expor um endpoint `https`, validar a assinatura e tratar ev
 - **Mitigação:**
   - Identificador único em cada evento ([09:25] Diego).
   - Documentação destacada no portal de desenvolvedor ([09:26] Marcos).
-- **Plano de contingência:** `[HIPÓTESE]` suporte direto ao cliente na integração. A reunião não definiu plano B.
 
 #### PRD-RISK-05 Cliente recebe rajadas de notificações
 - **Probabilidade:** média
