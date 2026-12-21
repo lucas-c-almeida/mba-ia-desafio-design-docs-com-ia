@@ -76,7 +76,6 @@ Estes pontos não foram ditos na reunião nem existem no código. Foram adotados
 
 | ID | Suposição | Motivo |
 |---|---|---|
-| S-01 | `[HIPÓTESE]` O envio inicial não conta entre as 5 tentativas. São 1 envio mais 5 retentativas, com os intervalos 1m/5m/30m/2h/12h | A soma dos cinco intervalos dá as "quase 15 horas entre primeira falha e última tentativa" ([09:17] Diego). Ver RFC-OQ-05 no [RFC](./RFC.md) |
 | S-02 | `[HIPÓTESE]` A outbox tem uma linha por par evento e endpoint de destino | A reunião não disse como tratar um customer com mais de um endpoint interessado no mesmo status. O estado de retry é naturalmente por destino |
 | S-03 | `[HIPÓTESE]` Entrega com sucesso é resposta HTTP 2xx dentro do timeout | A reunião só definiu o timeout como falha ([09:42] Diego) |
 | S-04 | `[HIPÓTESE]` Rotas `POST /webhooks`, `GET /webhooks`, `PATCH /webhooks/:id`, `DELETE /webhooks/:id` e `POST /webhooks/:id/rotate-secret`, e o nome do campo `statuses` | A reunião definiu os verbos e as rotas de deliveries e replay. As demais rotas seguem o prefixo de `GET /webhooks/:id/deliveries` ([09:34] Marcos) |
@@ -190,7 +189,7 @@ Ordem: com um único worker lendo por `created_at`, os eventos de um mesmo pedid
 | 4 | 2 horas |
 | 5 | 12 horas |
 
-Total: quase 15 horas entre a primeira falha e a última tentativa ([09:17] Diego). A contagem segue a suposição S-01.
+Total: o envio inicial e mais 5 tentativas, 6 envios ao todo, em quase 15 horas entre a primeira falha e a última tentativa ([09:17] Diego).
 
 #### FDD-FLUXO-04 DLQ e replay
 
@@ -534,7 +533,7 @@ Ponto de atenção: a reunião tratou a exigência de `https` como "só uma vali
 #### 6.2 Estratégias de resiliência
 
 - **FDD-RES-01 Timeout:** 10 segundos por chamada. Sem resposta nesse tempo, a tentativa é falha ([09:42] Diego).
-- **FDD-RES-02 Retries e backoff:** 5 tentativas com intervalos de 1m, 5m, 30m, 2h e 12h ([09:17] Larissa).
+- **FDD-RES-02 Retries e backoff:** envio inicial e mais 5 tentativas com intervalos de 1m, 5m, 30m, 2h e 12h ([09:17] Larissa).
 - **FDD-RES-03 DLQ:** eventos com tentativas esgotadas vão para `webhook_dead_letter` e podem ser reprocessados manualmente ([09:18] Diego).
 - **FDD-RES-04 Isolamento de processo:** o worker roda fora da API. Reinício da API não interrompe entregas ([09:11] Diego).
 - **FDD-RES-05 Isolamento da transação do pedido:** nenhuma chamada HTTP acontece dentro de `changeStatus`. Cliente lento ou fora do ar não afeta a mudança de status ([09:04] Bruno).
@@ -547,7 +546,7 @@ Parâmetros e valores default:
 |---|---|---|
 | Intervalo de polling | 2 segundos | [09:09] Diego |
 | Timeout da chamada HTTP | 10 segundos | [09:42] Diego |
-| Número de tentativas | 5 | [09:17] Larissa |
+| Tentativas depois do envio inicial | 5 (6 envios no total) | [09:17] Larissa, [09:17] Diego |
 | Intervalos de backoff | 1m, 5m, 30m, 2h, 12h | [09:17] Diego |
 | Tamanho máximo do payload | 64KB | [09:24] Diego |
 | Grace period da secret antiga | 24 horas | [09:21] Sofia |

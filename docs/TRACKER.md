@@ -11,7 +11,7 @@ Como ler:
 |---|---|---|---|---|---|
 | ADR-001 | docs/adrs/ADR-001-outbox-no-mysql.md | Decisão | Outbox em tabela do MySQL, gravada na mesma transação da mudança de status | TRANSCRICAO | [09:08] Larissa |
 | ADR-002 | docs/adrs/ADR-002-worker-separado-com-polling.md | Decisão | Worker em processo separado, com polling de 2 segundos | TRANSCRICAO | [09:10] Larissa |
-| ADR-003 | docs/adrs/ADR-003-retry-com-backoff-e-dlq.md | Decisão | 5 tentativas com backoff 1m/5m/30m/2h/12h e DLQ em tabela separada | TRANSCRICAO | [09:17] Larissa |
+| ADR-003 | docs/adrs/ADR-003-retry-com-backoff-e-dlq.md | Decisão | Envio inicial e mais 5 tentativas com backoff 1m/5m/30m/2h/12h, depois DLQ em tabela separada | TRANSCRICAO | [09:17] Larissa |
 | ADR-004 | docs/adrs/ADR-004-at-least-once-com-x-event-id.md | Decisão | Entrega at-least-once com X-Event-Id para deduplicação no cliente | TRANSCRICAO | [09:26] Larissa |
 | ADR-005 | docs/adrs/ADR-005-hmac-sha256-secret-por-endpoint.md | Decisão | HMAC-SHA256 sobre o corpo, secret por endpoint, rotação com 24h de grace period | TRANSCRICAO | [09:22] Sofia |
 | ADR-006 | docs/adrs/ADR-006-reuso-dos-padroes-do-projeto.md | Decisão | Reuso de AppError, Pino, error middleware, padrão de módulos e schemas Zod | TRANSCRICAO | [09:30] Larissa |
@@ -25,7 +25,6 @@ Como ler:
 | RFC-OQ-02 | docs/RFC.md | Questão em Aberto | Como escalar o worker sem perder a ordem por pedido | TRANSCRICAO | [09:13] Diego |
 | RFC-OQ-03 | docs/RFC.md | Questão em Aberto | Endurecer as permissões do CRUD de configuração | TRANSCRICAO | [09:37] Sofia |
 | RFC-OQ-04 | docs/RFC.md | Questão em Aberto | Arquivamento das linhas entregues da outbox | TRANSCRICAO | [09:08] Diego |
-| RFC-OQ-05 | docs/RFC.md | Questão em Aberto | Se o envio inicial conta entre as 5 tentativas | TRANSCRICAO | [09:17] Diego |
 | RFC-RISK-01 | docs/RFC.md | Risco | Falha na outbox derruba a mudança de status | TRANSCRICAO | [09:40] Bruno |
 | RFC-RISK-02 | docs/RFC.md | Risco | Perda de ordem se o worker for escalado | TRANSCRICAO | [09:12] Diego |
 | RFC-RISK-03 | docs/RFC.md | Risco | Vazamento de secret do lado do cliente | TRANSCRICAO | [09:22] Diego |
@@ -93,7 +92,7 @@ Como ler:
 | FDD-FLUXO-01 | docs/FDD.md | Decisão | Evento inserido na outbox dentro da transação de changeStatus, via publishWebhookEvent | TRANSCRICAO | [09:41] Bruno |
 | FDD-FLUXO-01 | docs/FDD.md | Integração | Transação atual de changeStatus onde a inserção acontece | CODIGO | src/modules/orders/order.service.ts |
 | FDD-FLUXO-02 | docs/FDD.md | Decisão | Worker busca os pendentes mais antigos a cada 2 segundos, envia e marca | TRANSCRICAO | [09:09] Diego |
-| FDD-FLUXO-03 | docs/FDD.md | Decisão | Retry com 5 tentativas e intervalos 1m/5m/30m/2h/12h | TRANSCRICAO | [09:17] Larissa |
+| FDD-FLUXO-03 | docs/FDD.md | Decisão | Retry com envio inicial e mais 5 tentativas, intervalos 1m/5m/30m/2h/12h | TRANSCRICAO | [09:17] Larissa |
 | FDD-FLUXO-04 | docs/FDD.md | Decisão | DLQ em webhook_dead_letter e replay manual que recoloca como pendente | TRANSCRICAO | [09:18] Diego |
 | FDD-FLUXO-05 | docs/FDD.md | Decisão | Rotação de secret com a antiga válida por 24 horas | TRANSCRICAO | [09:21] Sofia |
 | FDD-CONTRATO-01 | docs/FDD.md | Contrato | POST de cadastro de webhook, secret devolvida na criação | TRANSCRICAO | [09:31] Marcos |

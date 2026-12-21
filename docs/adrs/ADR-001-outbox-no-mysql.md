@@ -11,7 +11,7 @@ ADRs relacionados: [ADR-002](./ADR-002-worker-separado-com-polling.md), [ADR-003
 
 Três clientes B2B pediram para ser notificados quando o status dos pedidos muda. Hoje eles consultam `GET /orders` de tempos em tempos, o que deixa a integração lenta e cara ([09:00] Marcos). Para eles, qualquer atraso abaixo de 10 segundos já conta como tempo real ([09:02] Marcos). O OMS não tem hoje nenhum mecanismo de eventos, fila ou webhook.
 
-A mudança de status acontece em `OrderService.changeStatus`, em `src/modules/orders/order.service.ts`. O método roda dentro de `prisma.$transaction`: valida a transição, movimenta estoque, atualiza o pedido e grava `OrderStatusHistory`. O time considera essa transação já pesada ([09:04] Bruno). A primeira pergunta da reunião foi se o disparo do webhook seria síncrono dentro desse service ou se passaria por fila ou outbox ([09:03] Larissa).
+A mudança de status acontece no serviço de pedidos, em `src/modules/orders/order.service.ts`, dentro de uma transação do banco: valida a transição, movimenta estoque, atualiza o pedido e grava o histórico de status. O time considera essa transação já pesada ([09:04] Bruno). A primeira pergunta da reunião foi se o disparo do webhook seria síncrono dentro desse service ou se passaria por fila ou outbox ([09:03] Larissa).
 
 O ponto central é a consistência: não pode existir mudança de status confirmada sem evento registrado, nem evento registrado para uma mudança que sofreu rollback ([09:06] Diego, [09:40] Bruno).
 
@@ -27,7 +27,7 @@ O ponto central é a consistência: não pode existir mudança de status confirm
 
 Opção escolhida: **padrão Outbox em uma tabela do MySQL existente**, porque a gravação do evento na mesma transação SQL da mudança de status elimina a inconsistência entre pedido e evento sem exigir infraestrutura nova ([09:06] Diego, [09:07] Diego, [09:08] Larissa).
 
-O evento é inserido em uma tabela do tipo `webhook_outbox` dentro da transação de `changeStatus`. Se a inserção na outbox falhar, a transação inteira sofre rollback ([09:40] Bruno). A entrega HTTP fica fora da transação e é feita por um worker separado (ver [ADR-002](./ADR-002-worker-separado-com-polling.md)).
+O evento é inserido em uma tabela de outbox dentro da transação da mudança de status. Se a inserção na outbox falhar, a transação inteira sofre rollback ([09:40] Bruno). A entrega HTTP fica fora da transação e é feita por um worker separado (ver [ADR-002](./ADR-002-worker-separado-com-polling.md)).
 
 ## Alternativas Consideradas
 
@@ -62,14 +62,14 @@ O evento é inserido em uma tabela do tipo `webhook_outbox` dentro da transaçã
 - A mudança de status deixa de depender da disponibilidade do cliente.
 
 **Negativas**
-- A transação de `changeStatus` ganha mais uma escrita, e uma falha na inserção da outbox derruba a mudança de status ([09:40] Bruno).
+- A transação da mudança de status ganha mais uma escrita, e uma falha na inserção da outbox derruba a mudança de status ([09:40] Bruno).
 - A tabela acumula linhas. O arquivamento de linhas entregues (algo como 30 dias) foi deixado fora do escopo desta feature ([09:08] Diego).
-- O desempenho do worker depende de índices no status e em `created_at` da outbox ([09:08] Diego).
+- O desempenho do worker depende de índices no status e na data de criação dos eventos da outbox ([09:08] Diego).
 
 **Trade-off explícito:** ganhamos consistência forte entre pedido e evento e zero infraestrutura nova. Aceitamos uma escrita a mais na transação crítica e a gestão de crescimento de uma tabela no banco transacional.
 
 ## Referências
 
 - Transcrição: [09:03] Larissa, [09:04] Bruno, [09:06] Diego, [09:07] Diego, [09:08] Larissa, [09:40] Bruno
-- Código: `src/modules/orders/order.service.ts` (método `changeStatus`), `prisma/schema.prisma` (models `Order` e `OrderStatusHistory`)
+- Código: `src/modules/orders/order.service.ts` (mudança de status), `prisma/schema.prisma` (pedido e histórico de status)
 - Documentos: [RFC](../RFC.md), [FDD](../FDD.md)

@@ -83,10 +83,6 @@ Alternativas de menor porte (retry indefinido, 3 tentativas, secret global, rend
 - Por que está em aberto: foi mencionado arquivar linhas entregues depois de "30 dias ou assim", fora do escopo desta feature ([09:08] Diego). Não há prazo nem responsável.
 - Impacto de não decidir agora: a outbox cresce sem limite, o que pode afetar o desempenho do polling com o tempo ([09:07] Bruno).
 
-### RFC-OQ-05: Contagem exata das tentativas
-- Por que está em aberto: a reunião fechou "5 tentativas, backoff 1m/5m/30m/2h/12h" ([09:17] Larissa), e a conta de quase 15 horas foi feita "entre primeira falha e última tentativa" ([09:17] Diego). Os cinco intervalos somados dão esse total, o que sugere um envio inicial mais cinco retentativas. A frase "total 5 tentativas" do resumo ([09:48] Larissa) permite ler como cinco envios ao todo. Este ponto foi identificado na redação dos documentos, não na reunião.
-- Impacto de não decidir agora: a implementação pode divergir em um envio e em 12 horas de janela. O FDD adota a primeira leitura como suposição, marcada para confirmação.
-
 ## 6. Impacto e riscos
 
 **Impacto no sistema existente**

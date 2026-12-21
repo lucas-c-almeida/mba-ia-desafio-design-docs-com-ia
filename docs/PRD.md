@@ -251,7 +251,7 @@ Se o cliente estiver fora do ar ou lento, o OMS tenta de novo automaticamente ([
 
 **Fluxo principal**
 - A entrega falha ou o cliente não responde em 10 segundos ([09:42] Diego).
-- O OMS faz 5 tentativas, com intervalos de 1 minuto, 5 minutos, 30 minutos, 2 horas e 12 horas ([09:17] Larissa).
+- Depois do envio inicial, o OMS tenta de novo até 5 vezes, com intervalos de 1 minuto, 5 minutos, 30 minutos, 2 horas e 12 horas ([09:17] Larissa). São 6 envios no total, o que fecha as quase 15 horas entre a primeira falha e a última tentativa ([09:17] Diego).
 
 **Fluxos alternativos e exceções**
 - Todas as tentativas falham: ver PRD-FR-11.
@@ -343,7 +343,7 @@ Compatibilidade e portabilidade
 - **Trade-off:** até 2 segundos de espera e ordem garantida só por pedido.
 - **Registro:** [ADR-002](./adrs/ADR-002-worker-separado-com-polling.md)
 
-#### Decisão: 5 tentativas em quase 15 horas, depois fila de falhas
+#### Decisão: envio inicial e mais 5 tentativas em quase 15 horas, depois fila de falhas
 - **Justificativa:** cobre manutenções de horas do cliente sem deixar evento preso para sempre.
 - **Trade-off:** depois disso, depende de ação manual de um administrador.
 - **Registro:** [ADR-003](./adrs/ADR-003-retry-com-backoff-e-dlq.md)
@@ -390,6 +390,8 @@ Cada cliente precisa expor um endpoint `https`, validar a assinatura e tratar ev
 ---
 
 ### Riscos e mitigação
+
+As classificações de probabilidade e impacto são estimativas desta revisão, a não ser onde há citação. A reunião só deu base direta para a probabilidade do PRD-RISK-03 ([09:22] Diego).
 
 #### PRD-RISK-01 A entrega atrasa e a Atlas migra para o concorrente
 - **Probabilidade:** média

@@ -25,15 +25,15 @@ Também foi discutido onde guardar os eventos que esgotaram as tentativas: em um
 
 ## Decisão
 
-Opção escolhida: **5 tentativas com backoff exponencial de 1 minuto, 5 minutos, 30 minutos, 2 horas e 12 horas, e depois DLQ em tabela separada**, porque essa janela cobre quase 15 horas entre a primeira falha e a última tentativa sem deixar o evento preso indefinidamente ([09:17] Diego, [09:17] Larissa).
+Opção escolhida: **envio inicial e mais 5 tentativas com backoff exponencial de 1 minuto, 5 minutos, 30 minutos, 2 horas e 12 horas, 6 envios no total, e depois DLQ em tabela separada**, porque essa janela cobre quase 15 horas entre a primeira falha e a última tentativa sem deixar o evento preso indefinidamente ([09:17] Diego, [09:17] Larissa).
 
-Esgotadas as tentativas, o evento é considerado falha permanente e vai para uma tabela do tipo `webhook_dead_letter`, com payload, motivo da falha e timestamp ([09:15] Diego, [09:18] Diego). A opção de apenas marcar a linha como falha na própria outbox foi preterida em favor da tabela separada ([09:18] Diego).
+Esgotadas as tentativas, o evento é considerado falha permanente e vai para uma tabela separada de falhas permanentes, com payload, motivo da falha e timestamp ([09:15] Diego, [09:18] Diego). A opção de apenas marcar a linha como falha na própria outbox foi preterida em favor da tabela separada ([09:18] Diego).
 
 O reprocessamento é manual, por um endpoint administrativo que recoloca o evento na outbox como pendente ([09:18] Diego). Esse endpoint exige role `ADMIN` e registra quem fez o replay ([09:36] Sofia, [09:36] Larissa). Uma chamada sem resposta em 10 segundos conta como falha e entra no retry ([09:42] Diego).
 
 ## Alternativas Consideradas
 
-### Opção 1: 5 tentativas com backoff 1m/5m/30m/2h/12h e DLQ separada (escolhida)
+### Opção 1: Envio inicial e mais 5 tentativas com backoff 1m/5m/30m/2h/12h e DLQ separada (escolhida)
 
 - Prós: cobre quase 15 horas de indisponibilidade ([09:17] Diego).
 - Prós: tem fim definido, sem evento preso para sempre ([09:15] Diego).
@@ -70,5 +70,5 @@ O reprocessamento é manual, por um endpoint administrativo que recoloca o event
 ## Referências
 
 - Transcrição: [09:15] Diego, [09:16] Diego, [09:17] Diego, [09:17] Larissa, [09:18] Diego, [09:36] Sofia, [09:42] Diego
-- Código: `src/middlewares/auth.middleware.ts` (`requireRole`)
+- Código: `src/middlewares/auth.middleware.ts` (restrição por papel de usuário)
 - Documentos: [RFC](../RFC.md), [FDD](../FDD.md)
