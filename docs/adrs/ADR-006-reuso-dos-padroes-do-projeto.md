@@ -27,7 +27,7 @@ A feature de webhooks toca a parte mais crítica do sistema, `OrderService.chang
 
 Opção escolhida: **reuso máximo dos padrões existentes**, porque `AppError`, Pino, o error middleware, o padrão de módulos, os schemas Zod e o padrão de códigos de erro já cobrem o que a feature precisa ([09:30] Larissa).
 
-O webhook vira um módulo como os outros, em `src/modules/webhooks`, com a mesma divisão de camadas ([09:27] Bruno). Os códigos de erro do módulo usam o prefixo `WEBHOOK_` ([09:29] Larissa). O endpoint de replay reaproveita o `requireRole` de `src/middlewares/auth.middleware.ts` ([09:36] Larissa). Os identificadores das novas tabelas são UUID, como no resto do projeto ([09:51] Larissa), em linha com o `@default(uuid()) @db.Char(36)` usado em `prisma/schema.prisma`.
+O webhook vira um módulo como os outros, em `src/modules/webhooks` (arquivo novo, a criar), com a mesma divisão de camadas ([09:27] Bruno). Os códigos de erro do módulo usam o prefixo `WEBHOOK_` ([09:29] Larissa). O endpoint de replay reaproveita o `requireRole` de `src/middlewares/auth.middleware.ts` ([09:36] Larissa). Os identificadores das novas tabelas são UUID, como no resto do projeto ([09:51] Larissa), em linha com o `@default(uuid()) @db.Char(36)` usado em `prisma/schema.prisma`.
 
 A integração com pedidos é feita por uma função que recebe o client da transação em curso, no formato `publishWebhookEvent(tx, order, fromStatus, toStatus)`, chamada por `OrderService.changeStatus` ([09:41] Bruno).
 

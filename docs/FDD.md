@@ -18,7 +18,7 @@ Encaixe na arquitetura atual:
 
 - A mudança de status acontece em `OrderService.changeStatus` (`src/modules/orders/order.service.ts`), dentro de `prisma.$transaction`.
 - As transições válidas estão em `src/modules/orders/order.status.ts`: `PENDING → PAID → PROCESSING → SHIPPED → DELIVERED`, com `CANCELLED` a partir dos três primeiros.
-- A feature entra como um módulo novo em `src/modules/webhooks`, no mesmo padrão dos módulos existentes ([09:27] Bruno), mais um ponto de entrada novo para o worker ([09:11] Larissa).
+- A feature entra como um módulo novo em `src/modules/webhooks` (arquivo novo, a criar), no mesmo padrão dos módulos existentes ([09:27] Bruno), mais um ponto de entrada novo para o worker ([09:11] Larissa).
 
 Atores:
 
@@ -638,7 +638,7 @@ Cada linha indica o que existe hoje e o que muda. Arquivos novos estão listados
 | FDD-INT-08 | `src/middlewares/validate.middleware.ts` | `validate({ body, query, params })` com schemas Zod | Reuso com os schemas de `webhook.schemas.ts`, incluindo a exigência de `https` ([09:23] Sofia) |
 | FDD-INT-09 | `src/app.ts` | `buildControllers()` monta repository, service e controller de cada módulo à mão | Montar o módulo de webhooks e incluir o controller no retorno |
 | FDD-INT-10 | `src/routes/index.ts` | Tipo `Controllers` e `buildApiRouter` registram os routers sob `/api/v1` | Incluir o controller de webhooks no tipo e registrar as rotas `/webhooks` e `/admin/webhooks` |
-| FDD-INT-11 | `src/server.ts` | Ponto de entrada da API: sobe o Express e trata `SIGINT` e `SIGTERM` com `prisma.$disconnect()` | Sem alteração. Serve de modelo para o novo `src/worker.ts`, inclusive no encerramento ([09:11] Larissa) |
+| FDD-INT-11 | `src/server.ts` | Ponto de entrada da API: sobe o Express e trata `SIGINT` e `SIGTERM` com `prisma.$disconnect()` | Sem alteração. Serve de modelo para o novo `src/worker.ts` (arquivo novo, a criar), inclusive no encerramento ([09:11] Larissa) |
 | FDD-INT-12 | `src/config/database.ts` | Exporta `createPrismaClient()` e a instância `prisma` | O worker cria sua própria instância, com a mesma `DATABASE_URL` ([09:30] Bruno) |
 | FDD-INT-13 | `src/shared/logger/index.ts` | Pino com `redactPaths` e base `service` | Reuso no módulo e no worker ([09:29] Bruno). Acrescentar a secret à lista de campos redigidos |
 | FDD-INT-14 | `src/shared/http/response.ts` | `paginated()` devolve `{ data, pagination }` | Reuso nas listagens de webhooks e de entregas |
@@ -650,9 +650,9 @@ Arquivos novos previstos (ainda não existem no repositório):
 
 | Arquivo | Papel | Origem |
 |---|---|---|
-| `src/modules/webhooks/` com routes, controller, service, repository e schemas | Módulo no padrão dos demais | [09:27] Bruno |
-| `src/modules/webhooks/webhook.worker.ts` ou `webhook.processor.ts` | Lógica de processamento do worker | [09:28] Bruno |
-| `src/worker.ts` | Ponto de entrada do processo do worker | [09:11] Larissa, [09:28] Bruno |
+| `src/modules/webhooks/` (a criar) com routes, controller, service, repository e schemas | Módulo no padrão dos demais | [09:27] Bruno |
+| `src/modules/webhooks/webhook.worker.ts` ou `webhook.processor.ts` (a criar) | Lógica de processamento do worker | [09:28] Bruno |
+| `src/worker.ts` (a criar) | Ponto de entrada do processo do worker | [09:11] Larissa, [09:28] Bruno |
 
 ---
 

@@ -27,7 +27,7 @@ Também foi discutida a ordem de entrega: se um pedido passa por vários status 
 
 Opção escolhida: **worker em processo separado da API, lendo a outbox em polling a cada 2 segundos**, porque o polling atende com folga o requisito de 10 segundos sem improvisos no banco, e o processo separado isola o processamento dos reinícios da API ([09:09] Diego, [09:10] Larissa, [09:11] Diego).
 
-O worker ganha um ponto de entrada próprio no projeto (um `src/worker.ts` com script `npm run worker`), nos moldes de `src/server.ts` ([09:11] Larissa). Ele se conecta ao mesmo banco com a mesma `DATABASE_URL`, mas com uma instância própria de `PrismaClient`, porque o client é por processo ([09:30] Bruno).
+O worker ganha um ponto de entrada próprio no projeto (um `src/worker.ts`, arquivo novo a criar, com script `npm run worker`), nos moldes de `src/server.ts` ([09:11] Larissa). Ele se conecta ao mesmo banco com a mesma `DATABASE_URL`, mas com uma instância própria de `PrismaClient`, porque o client é por processo ([09:30] Bruno).
 
 Nesta fase roda um único worker, que processa os eventos por ordem de `created_at` ([09:12] Diego).
 
