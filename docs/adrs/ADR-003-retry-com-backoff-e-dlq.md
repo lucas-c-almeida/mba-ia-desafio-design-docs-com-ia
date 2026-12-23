@@ -27,6 +27,8 @@ Também foi discutido onde guardar os eventos que esgotaram as tentativas: em um
 
 Opção escolhida: **envio inicial e mais 5 tentativas com backoff exponencial de 1 minuto, 5 minutos, 30 minutos, 2 horas e 12 horas, 6 envios no total, e depois DLQ em tabela separada**, porque essa janela cobre quase 15 horas entre a primeira falha e a última tentativa sem deixar o evento preso indefinidamente ([09:17] Diego, [09:17] Larissa).
 
+No resumo final, a Larissa fala em "total 5 tentativas" ([09:48] Larissa). Lemos esse número como as 5 retentativas depois do envio inicial, porque são cinco os intervalos de espera e só essa leitura fecha as quase 15 horas entre a primeira falha e a última tentativa ([09:17] Diego). Contar o envio inicial entre as 5 deixaria quatro intervalos e uma janela de cerca de 2 horas e meia.
+
 Esgotadas as tentativas, o evento é considerado falha permanente e vai para uma tabela separada de falhas permanentes, com payload, motivo da falha e timestamp ([09:15] Diego, [09:18] Diego). A opção de apenas marcar a linha como falha na própria outbox foi preterida em favor da tabela separada ([09:18] Diego).
 
 O reprocessamento é manual, por um endpoint administrativo que recoloca o evento na outbox como pendente ([09:18] Diego). Esse endpoint exige role `ADMIN` e registra quem fez o replay ([09:36] Sofia, [09:36] Larissa). Uma chamada sem resposta em 10 segundos conta como falha e entra no retry ([09:42] Diego).

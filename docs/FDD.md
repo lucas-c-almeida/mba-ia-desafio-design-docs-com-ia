@@ -74,6 +74,8 @@ Limites: o fluxo é só de saída, do OMS para o cliente ([09:02] Marcos).
 
 Estes pontos não foram ditos na reunião nem existem no código. Foram adotados para o documento ficar acionável e precisam de confirmação.
 
+A numeração começa em S-02 porque a S-01, sobre a contagem das tentativas, foi confirmada na revisão: envio inicial e mais 5 tentativas, como registra o [ADR-003](./adrs/ADR-003-retry-com-backoff-e-dlq.md).
+
 | ID | Suposição | Motivo |
 |---|---|---|
 | S-02 | `[HIPÓTESE]` A outbox tem uma linha por par evento e endpoint de destino | A reunião não disse como tratar um customer com mais de um endpoint interessado no mesmo status. O estado de retry é naturalmente por destino |
